@@ -16,6 +16,9 @@
     btnHome.setAttribute("aria-pressed", "true");
 
     setTimeout(function () {
+      if (window.resetHomeFlow) {
+        window.resetHomeFlow();
+      }
       if (window.showScreen) {
         window.showScreen("home");
       }

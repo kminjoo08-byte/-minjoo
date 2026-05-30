@@ -26,6 +26,7 @@
   var LOCATION_SCAN_MS = 5000;
   var WAITING_PROMPT_DEFAULT = "목적지를 말씀해 주세요";
   var homeFlowAfterCheck = "voice-waiting";
+  var homeFlowMode = "transfer";
   var currentScreenName = "home";
   var screenBeforeSettings = "home";
 
@@ -130,6 +131,9 @@
       history.replaceState(null, "", "#select-exit");
     } else if (isSettings) {
       history.replaceState(null, "", "#settings");
+    } else if (isHome) {
+      resetHomeFlow();
+      history.replaceState(null, "", location.pathname);
     } else {
       history.replaceState(null, "", location.pathname);
     }
@@ -344,19 +348,36 @@
     });
   }
 
-  document.querySelectorAll("#screen-home [data-goto='current-location']").forEach(function (el) {
-    el.addEventListener("click", function () {
-      homeFlowAfterCheck = el.getAttribute("data-after-check") || "voice-waiting";
-      showScreen("current-location");
-    });
-  });
+  function setHomeFlow(mode, afterCheck) {
+    homeFlowMode = mode || "transfer";
+    homeFlowAfterCheck = afterCheck || (homeFlowMode === "transfer" ? "voice-waiting" : "searching-path");
+  }
 
-  document.querySelectorAll("#screen-home [data-goto='select-exit']").forEach(function (el) {
+  function resetHomeFlow() {
+    homeFlowMode = "transfer";
+    homeFlowAfterCheck = "voice-waiting";
+  }
+
+  function getScreenBeforeSearching() {
+    return homeFlowMode === "transfer" ? "voice-speaking" : "check-location";
+  }
+
+  function bindHomeCard(el) {
     el.addEventListener("click", function () {
-      homeFlowAfterCheck = el.getAttribute("data-after-check") || "searching-path";
-      showScreen("select-exit");
+      var flow = el.getAttribute("data-flow") || "transfer";
+      var afterCheck = el.getAttribute("data-after-check");
+      setHomeFlow(flow, afterCheck);
+
+      var goto = el.getAttribute("data-goto");
+      if (goto === "select-exit") {
+        showScreen("select-exit");
+      } else {
+        showScreen("current-location");
+      }
     });
-  });
+  }
+
+  document.querySelectorAll("#screen-home [data-flow]").forEach(bindHomeCard);
 
   function openSettings() {
     if (screenSettings && !screenSettings.hidden) {
@@ -400,7 +421,7 @@
 
   if (btnBackSearching) {
     btnBackSearching.addEventListener("click", function () {
-      showScreen("voice-speaking");
+      showScreen(getScreenBeforeSearching());
     });
   }
 
@@ -453,6 +474,13 @@
   window.setHomeFlowAfterCheck = function (flow) {
     homeFlowAfterCheck = flow || "voice-waiting";
   };
+  window.setHomeFlowMode = function (mode, afterCheck) {
+    setHomeFlow(mode, afterCheck);
+  };
+  window.getHomeFlowMode = function () {
+    return homeFlowMode;
+  };
+  window.resetHomeFlow = resetHomeFlow;
 
   if (shouldOpenSettings()) {
     showScreen("settings");

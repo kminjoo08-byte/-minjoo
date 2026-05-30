@@ -62,7 +62,9 @@
       btnStart.classList.add("is-selected");
       btnStart.setAttribute("aria-pressed", "true");
 
-      if (window.setHomeFlowAfterCheck) {
+      if (window.setHomeFlowMode) {
+        window.setHomeFlowMode("exit", "searching-path");
+      } else if (window.setHomeFlowAfterCheck) {
         window.setHomeFlowAfterCheck("searching-path");
       }
 

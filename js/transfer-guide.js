@@ -236,6 +236,13 @@
     }
   }
 
+  function resetGuide2() {
+    if (!screenGuide2) {
+      return;
+    }
+    resetNextButtons(screenGuide2);
+  }
+
   function setupGuide2() {
     if (!screenGuide2) {
       return;
@@ -308,9 +315,27 @@
     });
   }
 
+  function observeGuide2Screen() {
+    if (!screenGuide2) {
+      return;
+    }
+
+    var observer = new MutationObserver(function () {
+      if (screenGuide2.hidden) {
+        resetGuide2();
+      }
+    });
+
+    observer.observe(screenGuide2, {
+      attributes: true,
+      attributeFilter: ["hidden"],
+    });
+  }
+
   setupGuide1Drag();
   setupGuide1Actions();
   setupGuide2();
   observeSearchingScreen();
   observeGuide1Screen();
+  observeGuide2Screen();
 })();
